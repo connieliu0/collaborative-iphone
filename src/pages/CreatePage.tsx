@@ -1476,6 +1476,11 @@ export function CreatePage() {
   const [uploadTargetId, setUploadTargetId] = useState<string | null>(null)
   const [focusCaptionFrameId, setFocusCaptionFrameId] = useState<string | null>(null)
   const [focusedFrameId, setFocusedFrameId] = useState<string | null>(null)
+  // Survives blur, so clicking Preview (which blurs the caption field) still knows where to start.
+  const [lastFocusedFrameId, setLastFocusedFrameId] = useState<string | null>(null)
+  useEffect(() => {
+    if (focusedFrameId) setLastFocusedFrameId(focusedFrameId)
+  }, [focusedFrameId])
   const [feedCurrentIndex, setFeedCurrentIndex] = useState(0)
   const [editingFeedFrame, setEditingFeedFrame] = useState<ComicFrame | null>(null)
   const [editingFeedCaptionId, setEditingFeedCaptionId] = useState<string | null>(null)
@@ -1989,7 +1994,7 @@ export function CreatePage() {
         hideActions={frames.length === 0 || isReadOnly}
         previewDisabled={frames.length === 0}
         previewReturnTo={createPagePath(publishedSlug, view)}
-        previewStartIndex={focusedFrameId ? frames.findIndex(f => f.id === focusedFrameId) : undefined}
+        previewStartIndex={lastFocusedFrameId ? frames.findIndex(f => f.id === lastFocusedFrameId) : undefined}
         leftContent={
           <h1 className="text-[16px] leading-normal font-bold text-black whitespace-normal">
             {hasFrames ? 'Sequence' : 'Sequence, is a comic maker'}

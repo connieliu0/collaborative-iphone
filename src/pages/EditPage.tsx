@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { ComicFlowHeader } from '../components/ComicFlowHeader'
 import { prepareImage, getImagesFromClipboard } from '../lib/prepareImage'
-import { COMIC_CAPTION_FONT_FAMILY, COMIC_TEXT_STROKE_SHADOW } from '../lib/comicCaptionStyle'
+import { COMIC_CAPTION_FONT_FAMILY, COMIC_TEXT_STROKE_SHADOW, MOBILE_CAPTION_FONT_SCALE } from '../lib/comicCaptionStyle'
+import { iframeSrcForWebsiteUrl, isInstagramEmbed, websiteHostname } from '../lib/websiteLink'
 import { createPagePath, editPagePath } from '../lib/comicEditor'
 import { MAX_FRAMES, useComicStore, type ComicFrame, type OverlayPosition } from '../stores/useComicStore'
 
@@ -34,6 +35,7 @@ export function EditPage() {
   const dragStartRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null)
   const dragMovedRef = useRef(false)
   const toolbarInteractionRef = useRef(false)
+  const captionFontSize = frame ? Math.max(12, Math.round(frame.fontSize * MOBILE_CAPTION_FONT_SCALE)) : 12
   const [savedOverlayWidth, setSavedOverlayWidth] = useState<number | null>(null)
 
   useEffect(() => {
@@ -287,14 +289,28 @@ export function EditPage() {
           ref={previewContainerRef}
           className="relative w-full flex flex-col items-center"
         >
-          <div className="relative inline-block max-w-full max-h-[70vh]">
-            <img
-              src={frame.imageUrl}
-              alt=""
-              className="max-w-full max-h-[70vh] w-auto h-auto object-contain block"
-              draggable={false}
-              decoding="async"
-            />
+          <div className="relative w-full h-[calc(100dvh-15rem)] min-h-[280px] overflow-hidden bg-black">
+            {frame.websiteUrl ? (
+              <iframe
+                src={iframeSrcForWebsiteUrl(frame.websiteUrl)}
+                title="Website preview"
+                className={
+                  isInstagramEmbed(frame.websiteUrl)
+                    ? 'absolute inset-0 w-full h-full max-w-[540px] mx-auto pointer-events-none'
+                    : 'absolute inset-0 w-full h-full pointer-events-none'
+                }
+                sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                allow="encrypted-media; clipboard-write; picture-in-picture"
+              />
+            ) : (
+              <img
+                src={frame.imageUrl}
+                alt=""
+                className="absolute inset-0 w-full h-full object-cover block"
+                draggable={false}
+                decoding="async"
+              />
+            )}
             {editingOnImage ? (
               <div
                 className="absolute flex flex-col items-center"
@@ -328,9 +344,9 @@ export function EditPage() {
                 </div>
                 <div
                   ref={overlayBoxRef}
-                  className="cursor-text border-2 border-gray-400 rounded-lg p-2 min-w-[220px] max-w-[640px] min-h-[40px] flex items-center justify-center"
+                  className="cursor-text border-2 border-gray-400 rounded-lg p-2 max-w-[97%] min-h-[40px] flex items-center justify-center"
                   style={{
-                    ...(savedOverlayWidth != null ? { width: `${savedOverlayWidth}px` } : {}),
+                    ...(savedOverlayWidth != null ? { width: `${savedOverlayWidth}px` } : { width: 'max-content' }),
                   }}
                 >
                   <textarea
@@ -355,9 +371,9 @@ export function EditPage() {
                       }, 120)
                     }}
                     placeholder={PLACEHOLDER_TEXT}
-                    className="w-full min-w-[200px] min-h-[28px] bg-transparent border-0 outline-none resize-none overflow-hidden text-center placeholder-gray-400 py-0"
+                    className="w-full min-w-[120px] min-h-[28px] bg-transparent border-0 outline-none resize-none overflow-hidden text-center placeholder-gray-400 py-0"
                     style={{
-                      fontSize: `${frame.fontSize}px`,
+                      fontSize: `${captionFontSize}px`,
                       color: frame.fontColor,
                       ...overlayFontStyle,
                       textShadow: COMIC_TEXT_STROKE_SHADOW,
@@ -373,12 +389,12 @@ export function EditPage() {
                 ref={overlayBoxRef}
                 role="img"
                 aria-label="Text on image - tap to edit"
-                className="cursor-grab active:cursor-grabbing select-none touch-none border-2 border-transparent hover:border-gray-400 active:border-gray-400 transition-colors absolute rounded-lg p-2 min-w-[220px] max-w-[640px] min-h-[40px] flex items-center justify-center"
+                className="cursor-grab active:cursor-grabbing select-none touch-none border-2 border-transparent hover:border-gray-400 active:border-gray-400 transition-colors absolute rounded-lg p-2 max-w-[97%] min-h-[40px] flex items-center justify-center"
                 style={{
                   left: `${frame.overlayPosition.x}%`,
                   top: `${frame.overlayPosition.y}%`,
                   transform: 'translate(-50%, -50%)',
-                  ...(savedOverlayWidth != null ? { width: `${savedOverlayWidth}px` } : {}),
+                  ...(savedOverlayWidth != null ? { width: `${savedOverlayWidth}px` } : { width: 'max-content' }),
                 }}
                 onPointerDown={handleOverlayPointerDown}
                 onPointerMove={handleOverlayPointerMove}
@@ -389,7 +405,7 @@ export function EditPage() {
                 <span
                   className="pointer-events-none whitespace-pre-wrap break-words text-center"
                   style={{
-                    fontSize: `${frame.fontSize}px`,
+                    fontSize: `${captionFontSize}px`,
                     color: frame.fontColor,
                     ...overlayFontStyle,
                     textShadow: COMIC_TEXT_STROKE_SHADOW,
@@ -428,14 +444,27 @@ export function EditPage() {
               aria-label={`Frame ${index + 1}${f.id === frameId ? ', selected' : ''}`}
               aria-selected={f.id === frameId}
             >
-              <img
-                src={f.imageUrl}
-                alt=""
-                className="w-full h-full object-cover pointer-events-none"
-                draggable={false}
-                loading="lazy"
-                decoding="async"
-              />
+              {f.websiteUrl ? (
+                <div className="w-full h-full bg-white flex items-center justify-center pointer-events-none">
+                  <img
+                    src={`https://www.google.com/s2/favicons?domain=${websiteHostname(f.websiteUrl) ?? 'instagram.com'}&sz=64`}
+                    alt=""
+                    className="w-6 h-6 object-contain"
+                    draggable={false}
+                  />
+                </div>
+              ) : f.imageUrl ? (
+                <img
+                  src={f.imageUrl}
+                  alt=""
+                  className="w-full h-full object-cover pointer-events-none"
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div className="w-full h-full bg-[#DDDDDD] pointer-events-none" />
+              )}
             </button>
           ))}
           {canAddMore && (

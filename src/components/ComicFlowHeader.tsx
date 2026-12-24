@@ -168,7 +168,7 @@ export function ComicFlowHeader({
             {variant === 'edit' && (
               <Link
                 to={backTo}
-                className="text-sm text-gray-600 hover:text-gray-900 underline underline-offset-2 whitespace-nowrap"
+                className="text-base leading-5 text-gray-600 hover:text-gray-900 underline underline-offset-2 whitespace-nowrap"
               >
                 ← Back
               </Link>
@@ -193,20 +193,20 @@ export function ComicFlowHeader({
                 <button
                   type="button"
                   onClick={() => openAuthModal('Log in to view your profile and published comics')}
-                  className="shrink-0 content-center py-1.5 px-4 text-sm text-[#101827] hover:text-black transition-colors"
+                  className="shrink-0 content-center py-1.5 px-4 text-base leading-5 text-[#101827] hover:text-black transition-colors"
                 >
                   Log in
                 </button>
               ))}
           </div>
 
-          <div className="flex flex-nowrap items-center justify-end gap-x-3 ml-auto shrink-0 text-sm text-gray-900">
+          <div className="flex flex-nowrap items-center justify-end gap-x-3 ml-auto shrink-0 text-base text-gray-900">
             {leadingActions}
             {variant === 'create' && hasFrames && (
               <button
                 type="button"
                 onClick={() => setConfirmNewOpen(true)}
-                className="shrink-0 flex items-center justify-center px-3 py-1.5 border border-border-strong text-gray-700 text-sm hover:bg-gray-50 transition-colors"
+                className="shrink-0 flex items-center justify-center px-3 py-1.5 border border-border-strong text-gray-700 text-base leading-5 hover:bg-gray-50 transition-colors"
               >
                 New
               </button>
@@ -262,7 +262,7 @@ export function ComicFlowHeader({
                 <button
                   type="button"
                   onClick={() => openAuthModal('Log in to view your profile and published comics')}
-                  className="shrink-0 content-center py-1.5 px-4 bg-primary text-on-primary text-sm hover:bg-gray-800 transition-colors"
+                  className="shrink-0 content-center py-1.5 px-4 bg-primary text-on-primary text-base leading-5 hover:bg-gray-800 transition-colors"
                 >
                   Log in
                 </button>

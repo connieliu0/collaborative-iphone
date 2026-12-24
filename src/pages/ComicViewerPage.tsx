@@ -52,6 +52,9 @@ import { iframeSrcForWebsiteUrl, isInstagramEmbed } from '../lib/websiteLink'
 import { isWhMontageFrame } from '../lib/whPhotos'
 import { createPrintJob, fetchPrintJob, type PrintFrame } from '../lib/gallery'
 
+// Flip to true to show the Print button again.
+const SHOW_PRINT = false
+
 const WH_MONTAGE_INTERVAL_MS = 1000
 
 const SWIPE_THRESHOLD_PX = 50
@@ -183,6 +186,10 @@ export function FrameContent({
               left: `${frame.overlay_x}%`,
               top: `${overlayTopPct}%`,
               transform: 'translate(-50%, -50%)',
+              // Size the caption to its text (capped) instead of wrapping at the
+              // space remaining to the right of its anchor.
+              width: 'max-content',
+              maxWidth: '88%',
               fontSize: `${displayFontSize}px`,
               color: captionFontColor,
               fontWeight: 'bold',
@@ -193,7 +200,7 @@ export function FrameContent({
               style={{
                 fontFamily: CAPTION_FONT_FAMILY,
                 fontWeight: 'bold',
-                maxWidth: isPreview && isMobile ? '97vw' : undefined,
+                textWrap: 'balance',
                 ...(solidCaptionBackground || frame.website_url
                   ? {
                       backgroundColor: '#000000',
@@ -533,7 +540,7 @@ export function ComicViewerPage() {
             End Comic
           </button>
         )}
-        {comic.status === 'complete' && frames.length > 0 && (
+        {SHOW_PRINT && comic.status === 'complete' && frames.length > 0 && (
           <button
             type="button"
             onClick={handlePrint}
@@ -597,9 +604,7 @@ export function ComicViewerPage() {
 
       {frames.length > 0 && (
         <div className="shrink-0 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] flex items-center justify-center gap-2">
-          <span className="text-sm text-gray-300 tabular-nums">
-            {currentIndex + 1} / {frames.length}
-          </span>
+          {/* Frame counter hidden */}
         </div>
       )}
 

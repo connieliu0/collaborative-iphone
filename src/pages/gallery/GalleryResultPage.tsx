@@ -12,6 +12,9 @@ import {
 import { FrameContent } from '../ComicViewerPage'
 import { CaptionOverlay, CAPTION_GALLERY_MOBILE, CAPTION_MAIN } from '../../components/SequenceInsertCarousel'
 
+// Flip to true to show the Print button again.
+const SHOW_PRINT = false
+
 const btn =
   'min-h-[44px] px-4 py-2.5 rounded-lg bg-gray-900 text-white text-sm disabled:opacity-50'
 
@@ -304,23 +307,27 @@ export function GalleryResultPage() {
           />
         </label>
 
-        <button
-          type="button"
-          className={btn + ' w-full'}
-          disabled={printing || printStatus === 'pending' || printStatus === 'printing'}
-          onClick={handlePrint}
-        >
-          {printStatus === 'done'
-            ? 'Printed'
-            : printStatus === 'pending' || printStatus === 'printing'
-              ? 'Printing…'
-              : printing
-                ? printProgress || 'Preparing…'
-                : 'Print'}
-        </button>
+        {SHOW_PRINT && (
+          <>
+            <button
+              type="button"
+              className={btn + ' w-full'}
+              disabled={printing || printStatus === 'pending' || printStatus === 'printing'}
+              onClick={handlePrint}
+            >
+              {printStatus === 'done'
+                ? 'Printed'
+                : printStatus === 'pending' || printStatus === 'printing'
+                  ? 'Printing…'
+                  : printing
+                    ? printProgress || 'Preparing…'
+                    : 'Print'}
+            </button>
 
-        {printStatus === 'done' && (
-          <p className="text-sm text-green-700 text-center">Done!</p>
+            {printStatus === 'done' && (
+              <p className="text-sm text-green-700 text-center">Done!</p>
+            )}
+          </>
         )}
 
         {error && (

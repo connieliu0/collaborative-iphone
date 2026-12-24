@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useSession } from '../../hooks/useSession'
 import { useAuth } from '../../hooks/useAuth'
+import { useAuthModal } from '../../contexts/AuthModalContext'
 import {
   getRandomImageForUser,
   getPhrasesForUser,
   submitPairing,
   getSessionPairings,
+  joinSession,
   type SessionImageRow,
   type SessionPhraseRow,
 } from '../../lib/session'
@@ -18,8 +20,9 @@ const narrowFont: React.CSSProperties = { fontFamily: 'Arial Narrow, Arial, sans
 export function PairRoundPage() {
   const { code } = useParams<{ code: string }>()
   const navigate = useNavigate()
-  const { user } = useAuth()
-  const { session, members, loading, error } = useSession(code)
+  const { user, signInAnonymously } = useAuth()
+  const { openAuthModal } = useAuthModal()
+  const { session, members, loading, error, refetch } = useSession(code)
 
   const [randomImage, setRandomImage] = useState<SessionImageRow | null>(null)
   const [phraseOptions, setPhraseOptions] = useState<SessionPhraseRow[]>([])
@@ -29,6 +32,48 @@ export function PairRoundPage() {
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [initialized, setInitialized] = useState(false)
+  const [autoJoining, setAutoJoining] = useState(false)
+
+  const me = user ? members.find((m) => m.user_id === user.id) ?? null : null
+
+  // Auto-join: if user lands directly on this page without going through SessionEntryPage
+  useEffect(() => {
+    const attemptAutoJoin = async () => {
+      if (!code || loading || autoJoining) return
+      if (!session) return // Wait for session to load
+      
+      // If user is already a member, no need to join
+      if (user && me) return
+      
+      setAutoJoining(true)
+      
+      // Sign in anonymously if needed
+      let currentUser = user
+      if (!currentUser) {
+        const result = await signInAnonymously()
+        if (result.error || !result.user) {
+          openAuthModal('Log in to join this session')
+          setAutoJoining(false)
+          return
+        }
+        currentUser = result.user
+      }
+      
+      // Join the session
+      const joinResult = await joinSession(code, currentUser.id)
+      setAutoJoining(false)
+      
+      if ('error' in joinResult) {
+        setSubmitError(joinResult.error)
+        return
+      }
+      
+      // Refetch to update members list
+      await refetch()
+    }
+    
+    attemptAutoJoin()
+  }, [code, session, user, me, loading, autoJoining, signInAnonymously, openAuthModal, refetch])
 
   useEffect(() => {
     if (!session) return
@@ -82,7 +127,7 @@ export function PairRoundPage() {
     setSubmitted(true)
   }
 
-  if (loading) {
+  if (loading || autoJoining) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <div className="h-8 w-8 rounded-full border-2 border-gray-300 border-t-gray-600 animate-spin" />

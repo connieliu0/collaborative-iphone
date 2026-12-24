@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useSession } from '../../hooks/useSession'
 import { useAuth } from '../../hooks/useAuth'
+import { useAuthModal } from '../../contexts/AuthModalContext'
 import { supabase } from '../../lib/supabase'
 import {
   advancePerformanceRound,
   getContributionCountForRound,
   getSessionPairings,
   togglePairingFeatured,
+  joinSession,
   type SessionPairingRow,
 } from '../../lib/session'
 
@@ -41,8 +43,9 @@ function nextRoundLabel(round: string, roundNumber: number): string {
 export function AdminPage() {
   const { code } = useParams<{ code: string }>()
   const navigate = useNavigate()
-  const { user } = useAuth()
-  const { session, members, loading, error } = useSession(code)
+  const { user, signInAnonymously } = useAuth()
+  const { openAuthModal } = useAuthModal()
+  const { session, members, loading, error, refetch } = useSession(code)
 
   const [advancing, setAdvancing] = useState(false)
   const [advanceError, setAdvanceError] = useState<string | null>(null)
@@ -51,8 +54,49 @@ export function AdminPage() {
   const [pairingsSubmittedCount, setPairingsSubmittedCount] = useState(0)
   const [pairings, setPairings] = useState<SessionPairingRow[]>([])
   const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [autoJoining, setAutoJoining] = useState(false)
 
   const isHost = user && session && session.host_id === user.id
+  const me = user ? members.find((m) => m.user_id === user.id) ?? null : null
+
+  // Auto-join: if user lands directly on this page without going through SessionEntryPage
+  useEffect(() => {
+    const attemptAutoJoin = async () => {
+      if (!code || loading || autoJoining) return
+      if (!session) return // Wait for session to load
+      
+      // If user is already a member, no need to join
+      if (user && me) return
+      
+      setAutoJoining(true)
+      
+      // Sign in anonymously if needed
+      let currentUser = user
+      if (!currentUser) {
+        const result = await signInAnonymously()
+        if (result.error || !result.user) {
+          openAuthModal('Log in to join this session')
+          setAutoJoining(false)
+          return
+        }
+        currentUser = result.user
+      }
+      
+      // Join the session
+      const joinResult = await joinSession(code, currentUser.id)
+      setAutoJoining(false)
+      
+      if ('error' in joinResult) {
+        setAdvanceError(joinResult.error)
+        return
+      }
+      
+      // Refetch to update members list
+      await refetch()
+    }
+    
+    attemptAutoJoin()
+  }, [code, session, user, me, loading, autoJoining, signInAnonymously, openAuthModal, refetch])
 
   useEffect(() => {
     if (!loading && session && user && !isHost) {
@@ -126,7 +170,7 @@ export function AdminPage() {
     setTogglingId(null)
   }
 
-  if (loading) {
+  if (loading || autoJoining) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <div className="h-8 w-8 rounded-full border-2 border-gray-300 border-t-gray-600 animate-spin" />
