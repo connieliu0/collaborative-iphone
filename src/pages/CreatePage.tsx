@@ -1996,7 +1996,7 @@ export function CreatePage() {
         previewReturnTo={createPagePath(publishedSlug, view)}
         previewStartIndex={lastFocusedFrameId ? frames.findIndex(f => f.id === lastFocusedFrameId) : undefined}
         leftContent={
-          <h1 className="text-[16px] leading-normal font-bold text-black whitespace-normal">
+          <h1 className="text-[18px] leading-normal font-bold text-black whitespace-normal">
             {hasFrames ? 'Sequence' : 'Sequence, is a comic maker'}
           </h1>
         }
