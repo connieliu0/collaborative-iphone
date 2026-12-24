@@ -141,13 +141,11 @@ export function FrameContent({
             className={
               naturalSize
                 ? 'w-full h-auto block'
-                : isPreview
-                  ? isIgEmbed
-                    ? 'w-full sm:max-w-[540px] h-full block'
-                    : 'w-full h-full object-cover block'
-                  : isIgEmbed
-                    ? 'w-full sm:max-w-[540px] h-full block'
-                    : 'max-w-full max-h-full w-full h-full object-contain block'
+                : // Absolutely fill the (relative) wrapper: percentage height on a flex
+                  // child doesn't resolve reliably for iframes, leaving a band at the bottom.
+                  isIgEmbed
+                  ? 'absolute inset-0 mx-auto w-full sm:max-w-[540px] h-full block'
+                  : 'absolute inset-0 w-full h-full block'
             }
             sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
             allow="encrypted-media; clipboard-write; picture-in-picture"
