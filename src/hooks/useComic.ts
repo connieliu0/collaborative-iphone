@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -43,8 +43,12 @@ export function useComic(id: string | undefined): UseComicResult {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // Id of the comic we've already shown. Refetches of the same comic run in the
+  // background so the viewer (and its iframe) isn't swapped for the skeleton and remounted.
+  const loadedIdRef = useRef<string | null>(null)
+
   const fetchComicAndFrames = useCallback(async (comicId: string) => {
-    setLoading(true)
+    if (loadedIdRef.current !== comicId) setLoading(true)
     setError(null)
 
     try {
@@ -89,6 +93,7 @@ export function useComic(id: string | undefined): UseComicResult {
       }
 
       setFrames((framesData ?? []) as FrameRow[])
+      loadedIdRef.current = comicId
     } finally {
       setLoading(false)
     }
