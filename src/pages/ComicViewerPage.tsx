@@ -558,16 +558,37 @@ export function ComicViewerPage() {
 
       {/* One frame, full width */}
       <div
-        className="flex-1 flex flex-col items-center justify-center w-full h-full px-0 py-0"
+        className="relative flex-1 flex flex-col items-center justify-center w-full h-full px-0 py-0"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerUp}
         onPointerCancel={onPointerUp}
       >
         {montageDisplayFrame ? (
-          <div className="w-full h-full min-h-0 flex flex-col">
-            <FrameContent frame={montageDisplayFrame} showCaption={false} variant="preview" />
-          </div>
+          // Keep neighbouring website (iframe) frames mounted but hidden, keyed by id, so
+          // they're already loaded when you navigate. Re-pointing one iframe at a new
+          // src flashes blank while the next site loads.
+          frames.map((f, i) => {
+            const isCurrent = i === currentIndex
+            if (!isCurrent && !(f.website_url && Math.abs(i - currentIndex) <= 1)) return null
+            return (
+              <div
+                key={f.id}
+                aria-hidden={!isCurrent}
+                className={
+                  isCurrent
+                    ? 'absolute inset-0 min-h-0 flex flex-col'
+                    : 'absolute inset-0 min-h-0 flex flex-col invisible pointer-events-none'
+                }
+              >
+                <FrameContent
+                  frame={isCurrent ? montageDisplayFrame : f}
+                  showCaption={false}
+                  variant="preview"
+                />
+              </div>
+            )
+          })
         ) : (
           <p className="text-gray-500">No frames</p>
         )}
