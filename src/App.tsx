@@ -23,6 +23,7 @@ import { ContributeRoundPage } from './pages/session/ContributeRoundPage'
 import { PairRoundPage } from './pages/session/PairRoundPage'
 import { AdminPage } from './pages/session/AdminPage'
 import { GalleryDisplayPage } from './pages/gallery/GalleryDisplayPage'
+import { GallerySequencePage } from './pages/gallery/GallerySequencePage'
 import { GalleryUploadPage } from './pages/gallery/GalleryUploadPage'
 import { GalleryResultPage } from './pages/gallery/GalleryResultPage'
 import { WhUploadPage } from './pages/WhUploadPage'
@@ -91,6 +92,7 @@ export function App() {
           <Route path="/ui-test/session/contribute/3" element={<ContributeRoundPage mockRoundNumber={3} />} />
 
           {/* Gallery Print routes */}
+          <Route path="/collabcomic" element={<GallerySequencePage />} />
           <Route path="/gallery/display" element={<GalleryDisplayPage />} />
           <Route path="/gallery/upload" element={<GalleryUploadPage />} />
           <Route path="/gallery/result/:id" element={<GalleryResultPage />} />

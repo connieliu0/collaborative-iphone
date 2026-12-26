@@ -5,6 +5,7 @@ import { useDraftPersistence } from '../hooks/useDraftPersistence'
 
 const isFullscreenPath = (pathname: string) =>
   pathname === '/preview' ||
+  pathname === '/collabcomic' ||
   /^\/comic\/[^/]+$/.test(pathname) ||
   /^\/session\/[^/]+\/visualizer$/.test(pathname)
 

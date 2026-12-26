@@ -79,6 +79,7 @@ export function FrameContent({
   overlayCaption = true,
   imageFit = 'contain',
   solidCaptionBackground = false,
+  onIframeLoad,
 }: {
   frame: FrameDisplay
   showCaption?: boolean
@@ -89,6 +90,8 @@ export function FrameContent({
   imageFit?: 'contain' | 'natural'
   /** White text on solid black background (better for thermal print dithering). */
   solidCaptionBackground?: boolean
+  /** Fired when a website frame's iframe finishes loading. */
+  onIframeLoad?: () => void
 }) {
   const isPreview = variant === 'preview'
   const naturalSize = imageFit === 'natural'
@@ -138,6 +141,7 @@ export function FrameContent({
           <iframe
             src={iframeSrcForWebsiteUrl(frame.website_url)}
             title="Website preview"
+            onLoad={onIframeLoad}
             className={
               naturalSize
                 ? 'w-full h-auto block'
@@ -411,6 +415,30 @@ export function ComicViewerPage() {
     setCurrentIndex((i) => (i < frames.length - 1 ? i + 1 : i))
   }, [frames.length])
 
+  // `currentIndex` is where the user is navigating to; `shownIndex` is what's on screen.
+  // For website (iframe) frames we keep the previous frame visible until the new iframe has
+  // loaded and had a moment to paint, so the blank/skeleton stages of the embed never show.
+  const [shownIndex, setShownIndex] = useState(0)
+  const [readyIds, setReadyIds] = useState<Set<string>>(() => new Set())
+
+  const markFrameLoaded = useCallback((frameId: string, settleMs: number) => {
+    window.setTimeout(() => {
+      setReadyIds((prev) => (prev.has(frameId) ? prev : new Set(prev).add(frameId)))
+    }, settleMs)
+  }, [])
+
+  useEffect(() => {
+    const target = frames[currentIndex]
+    if (!target) return
+    if (!target.website_url || readyIds.has(target.id)) {
+      setShownIndex(currentIndex)
+      return
+    }
+    // Don't get stuck on the old frame if the site never finishes loading.
+    const timer = window.setTimeout(() => setShownIndex(currentIndex), 5000)
+    return () => window.clearTimeout(timer)
+  }, [currentIndex, frames, readyIds])
+
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     swipeStartRef.current = { x: e.clientX }
   }, [])
@@ -569,22 +597,28 @@ export function ComicViewerPage() {
           // they're already loaded when you navigate. Re-pointing one iframe at a new
           // src flashes blank while the next site loads.
           frames.map((f, i) => {
-            const isCurrent = i === currentIndex
-            if (!isCurrent && !(f.website_url && Math.abs(i - currentIndex) <= 1)) return null
+            const visibleIndex = Math.min(shownIndex, frames.length - 1)
+            const isShown = i === visibleIndex
+            const keep =
+              isShown || i === currentIndex || (f.website_url && Math.abs(i - currentIndex) <= 2)
+            if (!keep) return null
             return (
               <div
                 key={f.id}
-                aria-hidden={!isCurrent}
+                aria-hidden={!isShown}
                 className={
-                  isCurrent
+                  isShown
                     ? 'absolute inset-0 min-h-0 flex flex-col'
                     : 'absolute inset-0 min-h-0 flex flex-col invisible pointer-events-none'
                 }
               >
                 <FrameContent
-                  frame={isCurrent ? montageDisplayFrame : f}
+                  frame={i === currentIndex ? montageDisplayFrame : f}
                   showCaption={false}
                   variant="preview"
+                  onIframeLoad={() =>
+                    markFrameLoaded(f.id, f.website_url && isInstagramEmbed(f.website_url) ? 900 : 250)
+                  }
                 />
               </div>
             )
