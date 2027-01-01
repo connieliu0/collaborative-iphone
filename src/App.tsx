@@ -104,7 +104,7 @@ export function App() {
 
           {/* Public archive of workshop photo + phrase combos */}
           <Route path="/workshop" element={<WorkshopPage />} />
-          <Route path="/stitched/:id" element={<StitchedPage />} />
+          <Route path="/stitched" element={<StitchedPage />} />
         </Routes>
       </Layout>
       <Analytics />

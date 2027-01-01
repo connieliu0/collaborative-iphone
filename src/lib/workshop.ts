@@ -20,16 +20,16 @@ export async function canStitch(): Promise<boolean> {
   return data === true
 }
 
-/** Saves the combos in the given order and returns the new /stitched number. */
+/** Saves the combos in the given order; they become what /stitched shows. */
 export async function createStitched(comboIds: string[]): Promise<{ id: number } | { error: string }> {
   const { data, error } = await supabase.rpc('create_stitched', { p_combo_ids: comboIds })
   if (error) return { error: error.message }
   return { id: data as number }
 }
 
-/** Combos of one stitched sequence, in order. Empty if that number doesn't exist. */
-export async function getStitched(id: number): Promise<{ combos: WorkshopCombo[] } | { error: string }> {
-  const { data, error } = await supabase.rpc('get_stitched', { p_id: id })
+/** Combos of the most recently stitched sequence, in order. Empty if there isn't one yet. */
+export async function getLatestStitched(): Promise<{ combos: WorkshopCombo[] } | { error: string }> {
+  const { data, error } = await supabase.rpc('get_latest_stitched')
   if (error) return { error: error.message }
   return { combos: (data ?? []) as WorkshopCombo[] }
 }

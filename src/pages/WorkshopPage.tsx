@@ -71,7 +71,7 @@ export function WorkshopPage() {
     }
     setPicked([])
     localStorage.removeItem(DRAFT_KEY)
-    navigate(`/stitched/${result.id}`)
+    navigate('/stitched')
   }
 
   useEffect(() => {

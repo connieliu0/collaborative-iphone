@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
 import { ComboCaption } from '../components/ComboCaption'
 import { PreviewNavArrows } from '../components/PreviewNavArrows'
-import { getStitched, type WorkshopCombo } from '../lib/workshop'
+import { getLatestStitched, type WorkshopCombo } from '../lib/workshop'
 
-/** One stitched sequence, shown one combo at a time in its saved order. */
+/** The latest stitched sequence, shown one combo at a time in its saved order. */
 export function StitchedPage() {
-  const { id } = useParams<{ id: string }>()
   const [combos, setCombos] = useState<WorkshopCombo[]>([])
   const [index, setIndex] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -14,20 +12,14 @@ export function StitchedPage() {
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
-    setError(null)
-    setCombos([])
-    setIndex(0)
-    const number = /^[1-9]\d{0,8}$/.test(id ?? '') ? Number(id) : null
-    const request = number === null ? Promise.resolve({ combos: [] }) : getStitched(number)
-    request.then((result) => {
+    getLatestStitched().then((result) => {
       if (cancelled) return
       if ('error' in result) setError(result.error)
       else setCombos(result.combos)
       setLoading(false)
     })
     return () => { cancelled = true }
-  }, [id])
+  }, [])
 
   const count = combos.length
   const step = useCallback(

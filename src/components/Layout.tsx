@@ -7,7 +7,7 @@ const isFullscreenPath = (pathname: string) =>
   pathname === '/preview' ||
   pathname === '/collabcomic' ||
   pathname === '/workshop' ||
-  /^\/stitched\/[^/]+$/.test(pathname) ||
+  pathname === '/stitched' ||
   /^\/comic\/[^/]+$/.test(pathname) ||
   /^\/session\/[^/]+\/visualizer$/.test(pathname)
 
