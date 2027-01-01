@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ComboCaption } from '../components/ComboCaption'
+import { CaptionedPhoto } from '../components/CaptionedPhoto'
 import { PreviewNavArrows } from '../components/PreviewNavArrows'
 import { StitchTimeline } from '../components/StitchTimeline'
 import { useAuthModal } from '../contexts/AuthModalContext'
@@ -150,8 +150,13 @@ export function WorkshopPage() {
                     onClick={() => setOpenIndex(index)}
                     className="relative block w-full min-h-[120px] bg-gray-200"
                   >
-                    <img src={combo.image_url} alt="" loading="lazy" className="block w-full" />
-                    <ComboCaption text={combo.phrase_text} className="text-sm sm:text-lg" />
+                    <CaptionedPhoto
+                      src={combo.image_url}
+                      text={combo.phrase_text}
+                      imgClassName="block w-full"
+                      captionClassName="text-sm sm:text-lg"
+                      lazy
+                    />
                   </button>
                   {isOwner && (
                     <>
@@ -200,13 +205,13 @@ export function WorkshopPage() {
             onClick={() => dialogRef.current?.close()}
           >
             <div className="relative" onClick={(e) => e.stopPropagation()}>
-              <img
+              <CaptionedPhoto
                 key={open.id}
                 src={open.image_url}
-                alt=""
-                className="block max-w-[100vw] max-h-[100dvh] object-contain"
+                text={open.phrase_text}
+                imgClassName="block max-w-[100vw] max-h-[100dvh] object-contain"
+                captionClassName="text-xl sm:text-3xl"
               />
-              <ComboCaption text={open.phrase_text} className="text-xl sm:text-3xl" />
             </div>
           </div>
           <PreviewNavArrows onPrev={() => step(-1)} onNext={() => step(1)} wrap />

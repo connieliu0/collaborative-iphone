@@ -38,31 +38,41 @@ export function StitchedPage() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [step])
 
-  // Preload the next photo so the change doesn't flash black.
-  useEffect(() => {
-    const next = combos[(index + 1) % count]
-    if (next) new Image().src = next.image_url
-  }, [combos, index, count])
-
-  const current = combos[index]
+  // Show nothing until every photo has arrived, so stepping through never waits on the network.
+  const [settled, setSettled] = useState<ReadonlySet<string>>(new Set())
+  const settle = (id: string) => setSettled((ids) => new Set(ids).add(id))
+  const ready = count > 0 && settled.size >= count
 
   return (
     <div className="lowercase [&_button]:lowercase fixed inset-0 bg-black text-white flex items-center justify-center overflow-hidden">
-      {current ? (
-        <>
+      {/* All frames stay mounted and already laid out; only the current one is visible. */}
+      {combos.map((combo, i) => (
+        <div
+          key={combo.id}
+          className={`absolute inset-0 flex items-center justify-center ${
+            ready && i === index ? '' : 'invisible'
+          }`}
+        >
           <div className="relative">
             <img
-              key={current.id}
-              src={current.image_url}
+              src={combo.image_url}
               alt=""
+              onLoad={() => settle(combo.id)}
+              onError={() => settle(combo.id)}
               className="block max-w-[100vw] max-h-[100dvh] object-contain"
             />
-            <ComboCaption fill="#FFD700" outlineWidth={2} text={current.phrase_text} className="text-lg sm:text-2xl" />
+            <ComboCaption fill="#FFD700" outlineWidth={2} text={combo.phrase_text} className="text-lg sm:text-2xl" />
           </div>
-          <PreviewNavArrows onPrev={() => step(-1)} onNext={() => step(1)} wrap />
-        </>
+        </div>
+      ))}
+      {ready ? (
+        <PreviewNavArrows onPrev={() => step(-1)} onNext={() => step(1)} wrap />
       ) : (
-        <p className="text-gray-400">{loading ? 'Loading…' : error ?? 'Nothing stitched here'}</p>
+        <p className="text-gray-400" role="status">
+          {count > 0
+            ? `Loading ${settled.size} of ${count}…`
+            : loading ? 'Loading…' : error ?? 'Nothing stitched here'}
+        </p>
       )}
     </div>
   )
