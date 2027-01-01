@@ -27,6 +27,8 @@ import { GallerySequencePage } from './pages/gallery/GallerySequencePage'
 import { GalleryUploadPage } from './pages/gallery/GalleryUploadPage'
 import { GalleryResultPage } from './pages/gallery/GalleryResultPage'
 import { WhUploadPage } from './pages/WhUploadPage'
+import { WorkshopPage } from './pages/WorkshopPage'
+import { StitchedPage } from './pages/StitchedPage'
 import { SessionEntryPage } from './pages/session/SessionEntryPage'
 
 export function App() {
@@ -99,6 +101,10 @@ export function App() {
 
           {/* WordHack presentation — audience photo drop */}
           <Route path="/whupload" element={<WhUploadPage />} />
+
+          {/* Public archive of workshop photo + phrase combos */}
+          <Route path="/workshop" element={<WorkshopPage />} />
+          <Route path="/stitched/:id" element={<StitchedPage />} />
         </Routes>
       </Layout>
       <Analytics />
